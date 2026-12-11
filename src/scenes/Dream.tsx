@@ -1,0 +1,262 @@
+import { useEffect, useState } from "react";
+import type { SceneProps } from "../App";
+import { SceneLayout, Lines } from "../components/SceneLayout";
+import { Btn, Actions } from "./ui";
+import { SERVICES, STUDIO_PANES } from "../data/scenes";
+import { ripple } from "../lib/bus";
+import { foley } from "../audio/foley";
+import { stage } from "../stage/stageControl";
+
+/* ---------------- F08 Slatora ---------------- */
+export function Slatora({ scene, go }: SceneProps) {
+  const [hot, setHot] = useState(false);
+  const [held, setHeld] = useState(false);
+  const lit = hot || held;
+  useEffect(() => { stage.boost = lit ? 1 : 0.2; }, [lit]);
+  useEffect(() => () => { stage.boost = 0; }, []);
+
+  const core = (
+    <div className="absolute inset-0 flex items-center justify-center">
+      {/* liquid gold gathering toward the core */}
+      <div aria-hidden className="absolute inset-0 overflow-hidden pointer-events-none">
+        {Array.from({ length: 26 }, (_, i) => {
+          const a = (i / 26) * Math.PI * 2, d = 38 + (i % 5) * 7;
+          return <span key={i} className="absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full bg-gold shadow-[0_0_8px_#E0B15A]"
+            style={{ ["--fx" as string]: `${Math.cos(a) * d}vmin`, ["--fy" as string]: `${Math.sin(a) * d * 0.6}vmin`, animation: `gather ${7 + (i % 4)}s ${-i * 0.5}s ease-in infinite` }} />;
+        })}
+      </div>
+      <button type="button" aria-label="Zenith, the business brain. Coming later." aria-pressed={held}
+        onPointerEnter={() => { setHot(true); foley.play("swell", 0.5); }} onPointerLeave={() => setHot(false)}
+        onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); ripple(r.left + r.width / 2, r.top + r.height / 2, 1.2); foley.play("ripple"); setHeld((h) => !h); }}
+        className="relative cursor-pointer rounded-full" style={{ width: "min(40vh, 62vw, 380px)", aspectRatio: "1" }}>
+        <span aria-hidden className="absolute -inset-[30%] rounded-full transition-opacity duration-700" style={{ background: "radial-gradient(circle, rgba(240,184,80,.45), rgba(224,177,90,.08) 45%, transparent 70%)", opacity: lit ? 1 : 0.55, animation: "corePulse 4.5s ease-in-out infinite" }} />
+        <span aria-hidden className="absolute inset-[14%] rounded-[46%_54%_50%_50%/52%_48%_52%_48%] transition-all duration-700" style={{
+          background: "radial-gradient(circle at 42% 38%, #fff4d6 0 6%, #f2c56c 26%, #b9822a 58%, #3a2408 100%)",
+          boxShadow: `0 0 ${lit ? 120 : 60}px ${lit ? 30 : 10}px rgba(240,184,80,${lit ? 0.55 : 0.3}), inset -10px -14px 30px rgba(0,0,0,.45)`,
+          filter: lit ? "brightness(1.25)" : "brightness(.9)", animation: "wobble 9s ease-in-out infinite",
+        }} />
+        {/* brain-like folds */}
+        <svg viewBox="0 0 100 100" className="absolute inset-[14%] h-[72%] w-[72%] mix-blend-overlay opacity-80" aria-hidden>
+          <g fill="none" stroke="#fff3d0" strokeWidth="1.1" strokeLinecap="round">
+            <path d="M50 14 C 50 30, 50 70, 50 86" opacity=".5" />
+            <path d="M22 40 C 30 30, 40 34, 44 26 M20 56 C 30 48, 40 58, 46 48 M26 72 C 34 64, 42 72, 46 64" />
+            <path d="M78 40 C 70 30, 60 34, 56 26 M80 56 C 70 48, 60 58, 54 48 M74 72 C 66 64, 58 72, 54 64" />
+            <path d="M30 30 C 34 22, 42 20, 48 22 M70 30 C 66 22, 58 20, 52 22" opacity=".7" />
+          </g>
+        </svg>
+        <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-center transition-all duration-700" style={{ top: "102%" }}>
+          <span className="block font-display text-[13px] md:text-[14px] tracking-[0.18em] uppercase" style={{ color: lit ? "#F5D08A" : "rgba(243,239,230,.75)", textShadow: lit ? "0 0 16px rgba(224,177,90,.8)" : "none" }}>Zenith · Coming later</span>
+          <span className="block text-[12px] text-ash mt-1 transition-opacity duration-500" style={{ opacity: lit ? 1 : 0 }}>The business brain. Still in discovery.</span>
+        </span>
+      </button>
+      <style>{"@keyframes corePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}} @keyframes gather{0%{transform:translate(var(--fx),var(--fy));opacity:0}20%{opacity:.9}100%{transform:translate(0,0) scale(.3);opacity:0}}"}</style>
+    </div>
+  );
+
+  return (
+    <SceneLayout scene={scene} stage={core} headlineClass="max-w-[13ch]">
+      <Lines lines={scene.lines} />
+      <Actions><Btn onClick={() => go("slatora-edits")} sound="pour">Open the studio</Btn></Actions>
+    </SceneLayout>
+  );
+}
+
+/* ---------------- F09 SlatoraEdits: the Director's studio ---------------- */
+type PaneK = (typeof STUDIO_PANES)[number]["k"];
+export function SlatoraEdits({ scene, go }: SceneProps) {
+  const [pane, setPane] = useState<PaneK>("prompt");
+  const [nonce, setNonce] = useState(0);
+  const choose = (k: PaneK, el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    ripple(r.left + r.width / 2, r.top + r.height / 2, 1);
+    foley.play("click");
+    setPane(k); setNonce((n) => n + 1);
+  };
+  const tray: Record<PaneK, string[]> = {
+    prompt: ["lantern_lake_v1.mp4 · 6s", "Credit cost shown · confirm to submit"],
+    media: ["your_frame.jpg · private", "Starting point set"],
+    storyboard: ["storyboard_6_frames", "Stills ready to review"],
+    director: ["director_brief.txt", "Feedback applied: slower push-in"],
+  };
+
+  const studio = (
+    <div className="absolute inset-0 flex flex-col justify-center gap-3 md:gap-4 px-4 md:pl-[2vw] md:pr-[4vw]">
+      {/* preview stage */}
+      <div key={nonce} className="glass relative mx-auto w-full max-w-[720px] aspect-[16/9] max-md:aspect-[16/8] rounded-[22px] overflow-hidden scene-enter">
+        <Preview k={pane} />
+        <span className="absolute left-3 top-3 text-[10.5px] uppercase tracking-[0.16em] text-ash">Preview · {STUDIO_PANES.find((p) => p.k === pane)!.title}</span>
+      </div>
+      {/* the four liquid-glass panes */}
+      <div className="mx-auto grid w-full max-w-[720px] grid-cols-2 md:grid-cols-4 gap-2 md:gap-2.5" role="tablist" aria-label="Studio panes">
+        {STUDIO_PANES.map((p) => (
+          <button key={p.k} type="button" role="tab" aria-selected={pane === p.k} onClick={(e) => choose(p.k, e.currentTarget)}
+            className={"glass rounded-2xl px-3 py-2.5 md:py-3 text-left cursor-pointer transition-all duration-500 hover:-translate-y-0.5 " + (pane === p.k ? "!border-gold/70 shadow-[0_0_24px_rgba(224,177,90,.25)]" : "")}>
+            <span className={"block font-display text-[13px] md:text-[14px] leading-tight " + (pane === p.k ? "text-[#F5D08A]" : "text-paper")}>{p.title}</span>
+            <span className="hidden md:block text-[11px] leading-snug text-ash mt-1">{p.note}</span>
+          </button>
+        ))}
+      </div>
+      {/* low review-and-download tray */}
+      <div className="glass mx-auto flex w-full max-w-[720px] items-center gap-3 rounded-full px-4 h-11 text-[12px]">
+        <span className="h-1.5 w-1.5 rounded-full bg-gold shadow-[0_0_8px_#E0B15A]" />
+        <span key={"t" + nonce} className="flex-1 truncate text-paper/85 rise">{tray[pane][0]} <span className="text-ash max-sm:hidden">· {tray[pane][1]}</span></span>
+        <span className="text-ash">Review</span>
+        <span className="rounded-full border border-white/15 px-2.5 py-1 text-paper/80">Download</span>
+      </div>
+    </div>
+  );
+
+  return (
+    <SceneLayout scene={scene} stage={studio} headlineClass="max-w-[13ch]" stageClass="md:col-span-1">
+      <div><span className="status-pill">Getting ready for Pilot</span></div>
+      <Lines lines={scene.lines} max={2} />
+      <p className="text-[12px] leading-relaxed text-ash max-w-[32rem] max-md:hidden">Also in the plan: extend, edit or remake an output. Lipsync, voice, transcript and effects, offered as they're validated.</p>
+      <Actions><Btn onClick={() => go("services")} sound="pour">Build with us</Btn></Actions>
+    </SceneLayout>
+  );
+}
+
+function Preview({ k }: { k: PaneK }) {
+  const [typed, setTyped] = useState(0);
+  const prompt = "A paper lantern drifts across a monsoon lake at dusk.";
+  useEffect(() => {
+    if (k !== "prompt") return;
+    let i = 0; const id = setInterval(() => { i++; setTyped(i); if (i >= prompt.length) clearInterval(id); }, 28);
+    return () => clearInterval(id);
+  }, [k]);
+  if (k === "prompt") {
+    const done = typed >= prompt.length;
+    return (
+      <div className="absolute inset-0">
+        <div className="absolute inset-0 transition-opacity duration-1000" style={{ opacity: done ? 1 : 0, background: "radial-gradient(60% 50% at 50% 100%, rgba(224,177,90,.25), transparent), linear-gradient(180deg,#0d0a07,#1a120a)" }}>
+          <span className="absolute h-3 w-3 rounded-full bg-[#ffcf7a] shadow-[0_0_24px_8px_rgba(255,190,90,.6)]" style={{ top: "52%", animation: done ? "lantern 6s linear infinite" : undefined }} />
+          <span className="absolute inset-x-0 top-[62%] h-px bg-gold/30" />
+        </div>
+        <div className="absolute left-4 right-4 bottom-4 flex flex-wrap items-end justify-between gap-2">
+          <p className="font-display text-[13px] md:text-[15px] text-paper max-w-[70%]">“{prompt.slice(0, typed)}<span className="opacity-60">|</span>”</p>
+          <div className="flex items-center gap-2 text-[11px]">
+            <span className="rounded-full border border-white/15 px-2 py-1 text-ash">Model: your choice</span>
+            <span className="rounded-full border border-gold/40 px-2 py-1 text-[#F5D08A]">Credit cost shown before submit</span>
+            <span className="relative rounded-full bg-paper px-2.5 py-1 text-night font-medium">Submit{done && <span className="absolute inset-0 rounded-full border border-gold" style={{ animation: "pulseRing 1.6s ease-out infinite" }} />}</span>
+          </div>
+        </div>
+        <style>{"@keyframes lantern{from{left:-4%}to{left:104%}} @keyframes pulseRing{from{transform:scale(1);opacity:.9}to{transform:scale(1.6);opacity:0}}"}</style>
+      </div>
+    );
+  }
+  if (k === "media") {
+    return (
+      <div className="absolute inset-0 flex items-center justify-center gap-4 p-4">
+        <img src={`${import.meta.env.BASE_URL}images/f02-crossroads.jpg`} alt="Your own frame, used as the starting point" className="h-[78%] aspect-video object-cover rounded-xl border border-white/15" style={{ animation: "slideIn .9s cubic-bezier(.22,1,.36,1) both" }} />
+        <div className="max-md:hidden text-[12px] text-ash max-w-[10rem] leading-snug" style={{ animation: "slideIn .9s .2s cubic-bezier(.22,1,.36,1) both" }}>
+          <span className="block text-paper font-display text-[14px] mb-1">Your frame, in.</span>An image or frame of your own becomes the starting point. Private to your account.
+        </div>
+        <style>{"@keyframes slideIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}"}</style>
+      </div>
+    );
+  }
+  if (k === "storyboard") {
+    return (
+      <div className="absolute inset-0 grid grid-cols-3 grid-rows-2 gap-2 p-4 pt-9">
+        {Array.from({ length: 6 }, (_, i) => (
+          <svg key={i} viewBox="0 0 160 90" className="h-full w-full rounded-lg border border-gold/25 bg-black/30" aria-hidden>
+            <g fill="none" stroke="#E0B15A" strokeWidth="1.2" strokeLinecap="round" style={{ strokeDasharray: 400, strokeDashoffset: 400, animation: `sketch 1.4s ${i * 0.18}s ease forwards` }}>
+              <path d={["M10 70 L150 70 M40 70 L60 40 L80 70 M110 30 a8 8 0 1 0 0.1 0", "M20 60 Q80 20 140 60 M70 45 l10 -15 l10 15", "M15 75 L145 75 M60 75 L60 35 L100 35 L100 75", "M30 65 C50 30 110 30 130 65 M80 20 L80 40", "M10 50 L150 50 M50 50 a12 12 0 1 1 0.1 0", "M25 70 L80 25 L135 70 Z"][i]} />
+            </g>
+            <text x="8" y="14" fill="#A39C91" fontSize="9" fontFamily="Inter">{String(i + 1).padStart(2, "0")}</text>
+          </svg>
+        ))}
+        <style>{"@keyframes sketch{to{stroke-dashoffset:0}}"}</style>
+      </div>
+    );
+  }
+  return (
+    <div className="absolute inset-0 grid md:grid-cols-[1.2fr_1fr] gap-3 p-4 pt-9">
+      <div className="rounded-xl border border-white/10 bg-black/30 p-3 font-display text-[12px] md:text-[13px] leading-relaxed text-paper/85">
+        {["Brief · from your prompts and feedback", "Tone: hushed, warm, monsoon dusk.", "Shot 1: wide on the lake, lantern enters left.", "Shot 2: slow push-in as the rain thickens.", "Feedback applied: slower push-in."].map((l, i) => (
+          <div key={l} className={i === 0 ? "text-[#F5D08A] mb-1" : ""} style={{ animation: `rise .6s ${i * 0.25}s cubic-bezier(.22,1,.36,1) both` }}>{l}</div>
+        ))}
+      </div>
+      <div className="max-md:hidden flex flex-col gap-2 text-[12px]">
+        <span className="text-ash uppercase tracking-[0.14em] text-[10px]">On the finished clip</span>
+        <div className="flex gap-1.5">{["Extend", "Edit", "Remake"].map((g) => <span key={g} className="rounded-full border border-gold/40 px-2.5 py-1 text-[#F5D08A]">{g}</span>)}</div>
+        <span className="text-ash uppercase tracking-[0.14em] text-[10px] mt-2">As they're validated</span>
+        <div className="flex flex-wrap gap-1.5">{["Lipsync", "Voice", "Transcript", "Effects"].map((g) => <span key={g} className="rounded-full border border-white/10 px-2.5 py-1 text-ash/80">{g}</span>)}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- F10 We build it for you ---------------- */
+export function Services({ scene, go }: SceneProps) {
+  const [filled, setFilled] = useState<string[]>([]);
+  const [last, setLast] = useState<string | null>(null);
+  useEffect(() => { stage.boost = Math.min(1, filled.length / 6 + 0.1); }, [filled]);
+  useEffect(() => () => { stage.boost = 0; }, []);
+  const pour = (k: string, el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    ripple(r.left + r.width / 2, r.top + r.height / 2, 1.1);
+    foley.play("pour");
+    setFilled((f) => (f.includes(k) ? f : [...f, k]));
+    setLast(k);
+  };
+  const lastS = SERVICES.find((s) => s.k === last);
+
+  const moulds = (
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 md:gap-5 px-4 md:pr-[4vw]">
+      <ul className="grid w-full max-w-[760px] grid-cols-3 gap-2.5 md:gap-4">
+        {SERVICES.map((s, i) => {
+          const on = filled.includes(s.k);
+          return (
+            <li key={s.k} className="rise" style={{ animationDelay: `${0.1 + i * 0.08}s` }}>
+              <button type="button" aria-pressed={on} onClick={(e) => pour(s.k, e.currentTarget)} aria-label={`${s.title}. ${s.line}`}
+                className={"glass group relative block w-full aspect-[1/1] max-md:aspect-[1/1.05] rounded-[26px] overflow-hidden cursor-pointer transition-all duration-500 hover:-translate-y-0.5 " + (last === s.k ? "!border-gold/70" : "")}>
+                {/* the pour */}
+                <span aria-hidden className="absolute inset-x-0 bottom-0 transition-[height] duration-[1100ms] ease-[cubic-bezier(.22,1,.36,1)]"
+                  style={{ height: on ? "100%" : "0%", background: "linear-gradient(180deg, rgba(245,208,138,.25), rgba(224,177,90,.12) 40%, rgba(120,80,20,.25))" }}>
+                  <span className="absolute -top-2 left-0 right-0 h-4 rounded-[50%] bg-[rgba(245,208,138,.35)] blur-[2px]" />
+                </span>
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <Shape kind={s.shape} on={on} />
+                </span>
+                <span className="absolute inset-x-0 bottom-2 md:bottom-3 text-center font-display text-[12px] md:text-[14px] text-paper px-1">{s.title}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="min-h-[2.8em] max-w-[560px] text-center text-[13px] md:text-[15px] leading-snug text-paper/85" aria-live="polite">
+        {lastS ? <span key={lastS.k} className="rise inline-block"><span className="text-[#F5D08A] font-display">{lastS.title}:</span> {lastS.line}</span> : <span className="text-ash">Click a mould to pour it.</span>}
+      </p>
+    </div>
+  );
+
+  return (
+    <SceneLayout scene={scene} stage={moulds} headlineClass="max-w-[11ch]">
+      <p className="lede max-w-[30rem]">Six moulds. Click one and it sets into what we'd build for you.</p>
+      <Actions>
+        <Btn onClick={() => go("contact")}>Start a build</Btn>
+        <Btn variant="ghost" onClick={() => go("builder")} sound="click">Meet the builder</Btn>
+      </Actions>
+    </SceneLayout>
+  );
+}
+
+function Shape({ kind, on }: { kind: string; on: boolean }) {
+  const stroke = on ? "#F5D08A" : "rgba(243,239,230,.35)";
+  const fill = on ? "url(#goldfill)" : "none";
+  const common = { stroke, strokeWidth: 1.6, fill, style: { transition: "all .9s cubic-bezier(.22,1,.36,1) .35s" } as React.CSSProperties, strokeDasharray: on ? "0" : "4 4" };
+  return (
+    <svg viewBox="0 0 64 64" className="w-[44%] h-[44%] -mt-3 transition-transform duration-700" style={{ transform: on ? "scale(1.08)" : "scale(1)", filter: on ? "drop-shadow(0 0 12px rgba(224,177,90,.6))" : "none" }} aria-hidden>
+      <defs>
+        <linearGradient id="goldfill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff1c8" /><stop offset=".45" stopColor="#E0B15A" /><stop offset="1" stopColor="#7a4e12" /></linearGradient>
+      </defs>
+      {kind === "orb" && <circle cx="32" cy="32" r="20" {...common} />}
+      {kind === "chain" && <g {...common}><rect x="6" y="24" width="22" height="16" rx="8" /><rect x="36" y="24" width="22" height="16" rx="8" /><rect x="22" y="28" width="20" height="8" rx="4" fill="none" /></g>}
+      {kind === "gear" && <path {...common} d="M32 12l4 6 7-2 1 7 7 2-3 6 5 5-6 4 1 7-7 0-2 7-6-4-6 4-2-7-7 0 1-7-6-4 5-5-3-6 7-2 1-7 7 2z" />}
+      {kind === "window" && <g {...common}><rect x="8" y="12" width="48" height="40" rx="5" /><line x1="8" y1="22" x2="56" y2="22" /></g>}
+      {kind === "slab" && <rect x="14" y="8" width="36" height="48" rx="4" {...common} />}
+      {kind === "phone" && <g {...common}><rect x="20" y="6" width="24" height="52" rx="6" /><circle cx="32" cy="51" r="2" fill="none" /></g>}
+    </svg>
+  );
+}
