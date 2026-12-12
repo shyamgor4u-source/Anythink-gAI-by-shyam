@@ -7,8 +7,8 @@ import { ripple } from "../lib/bus";
 import { foley } from "../audio/foley";
 import { stage } from "../stage/stageControl";
 
-/* ---------------- F11 The Builder ---------------- */
-const TIMELINE = ["Talent acquisition", "Resource management", "Global Manager, CIGNEX", "Building AI in public"];
+/* ---------------- F12 The Builder ---------------- */
+const TIMELINE = ["Mumbai, 2010", "Recruitment, 2013", "CIGNEX, 2014", "Building AI"];
 
 export function Builder({ scene, go, still }: SceneProps) {
   const [revealed, setRevealed] = useState(still);
@@ -79,7 +79,7 @@ export function Builder({ scene, go, still }: SceneProps) {
   );
 }
 
-/* ---------------- F12 Your thought next ---------------- */
+/* ---------------- F13 Your thought next ---------------- */
 export function Contact({ scene, go }: SceneProps) {
   const [form, setForm] = useState({ name: "", email: "", idea: "" });
   const [sent, setSent] = useState(false);
@@ -144,7 +144,7 @@ export function Contact({ scene, go }: SceneProps) {
               {err && <p className="text-[12.5px] text-[#F5D08A]" role="alert">{err}</p>}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <button type="submit" className="btn btn-solid" style={{ cursor: fine ? "none" : "pointer" }}><span className="drop" />Send the thought</button>
-                <button type="button" className="link-quiet" style={{ cursor: fine ? "none" : "pointer" }} onClick={() => { foley.play("click"); go("crossroads"); }}>Replay the story</button>
+                <button type="button" className="link-quiet" style={{ cursor: fine ? "none" : "pointer" }} onClick={() => { foley.play("click"); go("thinker"); }}>Replay the story</button>
               </div>
               <p className="text-[11px] text-ash/80">Sends to {PERSON.email} from your own mail app.</p>
             </form>
@@ -157,7 +157,7 @@ export function Contact({ scene, go }: SceneProps) {
               <h2 className="font-display text-[26px] md:text-[30px] tracking-[-0.02em]">Your thought is on its way.</h2>
               <p className="lede max-w-[24rem]">Your mail app opened with it addressed to {PERSON.email}. Hit send there, and we'll reply with how we'd build it.</p>
               <div className="flex gap-3 pt-2">
-                <Btn onClick={() => go("crossroads")}>Replay the story</Btn>
+                <Btn onClick={() => go("thinker")}>Replay the story</Btn>
                 <Btn variant="ghost" sound="click" onClick={() => setSent(false)}>Edit</Btn>
               </div>
               <style>{"@keyframes sentDrop{from{top:0;opacity:1}to{top:118px;opacity:0}} @keyframes sentRing{from{width:20px;height:6px;opacity:1}to{width:280px;height:40px;opacity:0}}"}</style>

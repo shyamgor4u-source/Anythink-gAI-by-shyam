@@ -13,9 +13,9 @@ const LiquidStage = lazy(() => import("./stage/LiquidStage"));
 export interface SceneProps { scene: Scene; go: (id: SceneId) => void; visited: Set<SceneId>; still: boolean }
 
 const VIEWS: Record<SceneId, ComponentType<SceneProps>> = {
-  prelude: S.Prelude, thinker: S.Thinker, crossroads: S.Crossroads, "banaras-2005": S.Banaras, "parallel-us": S.ParallelUs,
-  "made-with-ai": S.MadeWithAI, friday: S.AssistantWakes, hiring: S.Hiring, slatora: S.Slatora, "slatora-edits": S.SlatoraEdits,
-  services: S.Services, builder: S.Builder, contact: S.Contact,
+  prelude: S.Prelude, thinker: S.Thinker, "career-start": S.CareerStart, cignex: S.Cignex, reports: S.Reports, projects: S.Projects,
+  "parallel-us": S.ParallelUs, "made-with-ai": S.MadeWithAI, copilot: S.Copilot, "creative-intelligence": S.CreativeIntelligence,
+  studio: S.Studio, friday: S.AssistantWakes, builder: S.Builder, contact: S.Contact,
 };
 
 const noop = () => {};

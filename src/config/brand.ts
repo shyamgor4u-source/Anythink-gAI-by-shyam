@@ -17,8 +17,8 @@ export const PALETTE = {
   night: "#070605",
   paper: "#F3EFE6",
   gold: "#E0B15A",
-  ribbon: "#A3221C", // F03–F05 only
-  cyan: "#7FD3E6", // F06–F07 only
+  ribbon: "#A3221C", // The Parallel Us chapter
+  cyan: "#7FD3E6", // career, reports, co-pilot, Friday
   ash: "#A39C91",
 } as const;
 
@@ -33,7 +33,6 @@ export const PERSON = {
 export const LINKS = {
   youtubeEpisode: "https://www.youtube.com/watch?v=WWgrFGLodHE&t=215s",
   instagramParallel: "https://instagram.com/theparallel_us",
-  instagramTools: "https://instagram.com/toolsyourway",
   youtubeChannel: "https://youtube.com/@theparallelus",
   linkedin: "https://linkedin.com/in/shyamgor",
   x: "https://x.com/shyam_gor37174",
@@ -45,6 +44,5 @@ export const SOCIALS = [
   { label: "X", href: LINKS.x },
   { label: "YouTube", href: LINKS.youtubeChannel },
   { label: "Instagram · TheParallelUs", href: LINKS.instagramParallel },
-  { label: "Instagram · @toolsyourway", href: LINKS.instagramTools },
   { label: "Email", href: LINKS.email },
 ] as const;

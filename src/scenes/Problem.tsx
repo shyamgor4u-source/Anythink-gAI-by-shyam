@@ -8,7 +8,7 @@ import { ripple } from "../lib/bus";
 import { foley } from "../audio/foley";
 import { stage } from "../stage/stageControl";
 
-/* ---------------- F06 Assistant wakes (name from ASSISTANT_NAME) ---------------- */
+/* ---------------- F11 Assistant wakes (name from ASSISTANT_NAME) ---------------- */
 export function AssistantWakes({ scene, go }: SceneProps) {
   const [s, setS] = useState(0);
   const [mode, setMode] = useState<"card" | "edit" | "cancelled">("card");
@@ -88,7 +88,7 @@ export function AssistantWakes({ scene, go }: SceneProps) {
             <p className="mt-2 text-[14px] leading-snug text-paper/90">{draft}</p>
           )}
           <div className="mt-3 flex gap-2">
-            <button type="button" className="btn btn-solid !h-9 !px-4 !text-[13px]" onClick={() => { foley.play("plop"); go("hiring"); }}><span className="drop" />Approve</button>
+            <button type="button" className="btn btn-solid !h-9 !px-4 !text-[13px]" onClick={() => { foley.play("plop"); go("builder"); }}><span className="drop" />Approve</button>
             <button type="button" className="btn btn-ghost !h-9 !px-4 !text-[13px]" onClick={() => { foley.play("click"); setMode(mode === "edit" ? "card" : "edit"); }}>{mode === "edit" ? "Done" : "Edit"}</button>
             <button type="button" className="btn btn-ghost !h-9 !px-4 !text-[13px]" onClick={() => { foley.play("click"); setMode("cancelled"); setTimeout(() => { setS(0); setMode("card"); }, 1400); }}>Cancel</button>
           </div>
@@ -105,9 +105,9 @@ export function AssistantWakes({ scene, go }: SceneProps) {
   );
 }
 
-/* ---------------- F07 Hiring, with a co-pilot ---------------- */
+/* ---------------- F08 Workforce management & recruiter co-pilot ---------------- */
 type P = { x: number; y: number; tx: number; ty: number; fit: number; r: number; ph: number };
-export function Hiring({ scene, go, still }: SceneProps) {
+export function Copilot({ scene, go, still }: SceneProps) {
   const [step, setStep] = useState(0); // 0 = none yet, 1..4
   const stepRef = useRef(0);
   stepRef.current = step;
@@ -233,8 +233,7 @@ export function Hiring({ scene, go, still }: SceneProps) {
         })}
       </ol>
       <Actions>
-        <Btn onClick={() => go("builder")}>Meet the builder</Btn>
-        <Btn variant="ghost" onClick={() => go("crossroads")} sound="click">Choose another thought</Btn>
+        <Btn onClick={() => go("creative-intelligence")} sound="pour">Next: 2 of 3</Btn>
       </Actions>
     </SceneLayout>
   );

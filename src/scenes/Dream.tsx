@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import type { SceneProps } from "../App";
 import { SceneLayout, Lines } from "../components/SceneLayout";
 import { Btn, Actions } from "./ui";
-import { SERVICES, STUDIO_PANES } from "../data/scenes";
+import { PROJECTS, STUDIO_PANES } from "../data/scenes";
 import { ripple } from "../lib/bus";
 import { foley } from "../audio/foley";
 import { stage } from "../stage/stageControl";
 
-/* ---------------- F08 Slatora ---------------- */
-export function Slatora({ scene, go }: SceneProps) {
+/* ---------------- F09 The Creative Intelligence Platform ---------------- */
+export function CreativeIntelligence({ scene, go }: SceneProps) {
   const [hot, setHot] = useState(false);
   const [held, setHeld] = useState(false);
   const lit = hot || held;
@@ -25,7 +25,7 @@ export function Slatora({ scene, go }: SceneProps) {
             style={{ ["--fx" as string]: `${Math.cos(a) * d}vmin`, ["--fy" as string]: `${Math.sin(a) * d * 0.6}vmin`, animation: `gather ${7 + (i % 4)}s ${-i * 0.5}s ease-in infinite` }} />;
         })}
       </div>
-      <button type="button" aria-label="Zenith, the business brain. Coming later." aria-pressed={held}
+      <button type="button" aria-label="The business brain. Coming later." aria-pressed={held}
         onPointerEnter={() => { setHot(true); foley.play("swell", 0.5); }} onPointerLeave={() => setHot(false)}
         onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); ripple(r.left + r.width / 2, r.top + r.height / 2, 1.2); foley.play("ripple"); setHeld((h) => !h); }}
         className="relative cursor-pointer rounded-full" style={{ width: "min(40vh, 62vw, 380px)", aspectRatio: "1" }}>
@@ -45,8 +45,8 @@ export function Slatora({ scene, go }: SceneProps) {
           </g>
         </svg>
         <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-center transition-all duration-700" style={{ top: "102%" }}>
-          <span className="block font-display text-[13px] md:text-[14px] tracking-[0.18em] uppercase" style={{ color: lit ? "#F5D08A" : "rgba(243,239,230,.75)", textShadow: lit ? "0 0 16px rgba(224,177,90,.8)" : "none" }}>Zenith · Coming later</span>
-          <span className="block text-[12px] text-ash mt-1 transition-opacity duration-500" style={{ opacity: lit ? 1 : 0 }}>The business brain. Still in discovery.</span>
+          <span className="block font-display text-[13px] md:text-[14px] tracking-[0.18em] uppercase" style={{ color: lit ? "#F5D08A" : "rgba(243,239,230,.75)", textShadow: lit ? "0 0 16px rgba(224,177,90,.8)" : "none" }}>The business brain · Coming later</span>
+          <span className="block text-[12px] text-ash mt-1 transition-opacity duration-500" style={{ opacity: lit ? 1 : 0 }}>Still in discovery.</span>
         </span>
       </button>
       <style>{"@keyframes corePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}} @keyframes gather{0%{transform:translate(var(--fx),var(--fy));opacity:0}20%{opacity:.9}100%{transform:translate(0,0) scale(.3);opacity:0}}"}</style>
@@ -56,14 +56,14 @@ export function Slatora({ scene, go }: SceneProps) {
   return (
     <SceneLayout scene={scene} stage={core} headlineClass="max-w-[13ch]">
       <Lines lines={scene.lines} />
-      <Actions><Btn onClick={() => go("slatora-edits")} sound="pour">Open the studio</Btn></Actions>
+      <Actions><Btn onClick={() => go("studio")} sound="pour">Next: 3 of 3</Btn></Actions>
     </SceneLayout>
   );
 }
 
-/* ---------------- F09 SlatoraEdits: the Director's studio ---------------- */
+/* ---------------- F10 Video & image generation: the director's studio ---------------- */
 type PaneK = (typeof STUDIO_PANES)[number]["k"];
-export function SlatoraEdits({ scene, go }: SceneProps) {
+export function Studio({ scene, go }: SceneProps) {
   const [pane, setPane] = useState<PaneK>("prompt");
   const [nonce, setNonce] = useState(0);
   const choose = (k: PaneK, el: HTMLElement) => {
@@ -111,7 +111,7 @@ export function SlatoraEdits({ scene, go }: SceneProps) {
       <div><span className="status-pill">Getting ready for Pilot</span></div>
       <Lines lines={scene.lines} max={2} />
       <p className="text-[12px] leading-relaxed text-ash max-w-[32rem] max-md:hidden">Also in the plan: extend, edit or remake an output. Lipsync, voice, transcript and effects, offered as they're validated.</p>
-      <Actions><Btn onClick={() => go("services")} sound="pour">Build with us</Btn></Actions>
+      <Actions><Btn onClick={() => go("friday")} sound="pour">Meet Friday</Btn><Btn variant="ghost" onClick={() => go("contact")} sound="click">Build with us</Btn></Actions>
     </SceneLayout>
   );
 }
@@ -187,8 +187,8 @@ function Preview({ k }: { k: PaneK }) {
   );
 }
 
-/* ---------------- F10 We build it for you ---------------- */
-export function Services({ scene, go }: SceneProps) {
+/* ---------------- F05 Small projects ---------------- */
+export function Projects({ scene, go }: SceneProps) {
   const [filled, setFilled] = useState<string[]>([]);
   const [last, setLast] = useState<string | null>(null);
   useEffect(() => { stage.boost = Math.min(1, filled.length / 6 + 0.1); }, [filled]);
@@ -200,12 +200,12 @@ export function Services({ scene, go }: SceneProps) {
     setFilled((f) => (f.includes(k) ? f : [...f, k]));
     setLast(k);
   };
-  const lastS = SERVICES.find((s) => s.k === last);
+  const lastS = PROJECTS.find((s) => s.k === last);
 
   const moulds = (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 md:gap-5 px-4 md:pr-[4vw]">
       <ul className="grid w-full max-w-[760px] grid-cols-3 gap-2.5 md:gap-4">
-        {SERVICES.map((s, i) => {
+        {PROJECTS.map((s, i) => {
           const on = filled.includes(s.k);
           return (
             <li key={s.k} className="rise" style={{ animationDelay: `${0.1 + i * 0.08}s` }}>
@@ -233,10 +233,10 @@ export function Services({ scene, go }: SceneProps) {
 
   return (
     <SceneLayout scene={scene} stage={moulds} headlineClass="max-w-[11ch]">
-      <p className="lede max-w-[30rem]">Six moulds. Click one and it sets into what we'd build for you.</p>
+      <Lines lines={scene.lines} />
       <Actions>
-        <Btn onClick={() => go("contact")}>Start a build</Btn>
-        <Btn variant="ghost" onClick={() => go("builder")} sound="click">Meet the builder</Btn>
+        <Btn onClick={() => go("parallel-us")} sound="pour">Next: a love story</Btn>
+        <Btn variant="ghost" onClick={() => go("contact")} sound="click">Have one built</Btn>
       </Actions>
     </SceneLayout>
   );
@@ -251,12 +251,12 @@ function Shape({ kind, on }: { kind: string; on: boolean }) {
       <defs>
         <linearGradient id="goldfill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff1c8" /><stop offset=".45" stopColor="#E0B15A" /><stop offset="1" stopColor="#7a4e12" /></linearGradient>
       </defs>
-      {kind === "orb" && <circle cx="32" cy="32" r="20" {...common} />}
+      {kind === "survey" && <g {...common}><rect x="14" y="8" width="36" height="48" rx="4" /><rect x="20" y="18" width="6" height="6" rx="1" fill="none" /><line x1="30" y1="21" x2="44" y2="21" /><rect x="20" y="30" width="6" height="6" rx="1" fill="none" /><line x1="30" y1="33" x2="44" y2="33" /><rect x="20" y="42" width="6" height="6" rx="1" fill="none" /><line x1="30" y1="45" x2="40" y2="45" /></g>}
+      {kind === "reconcile" && <g {...common}><rect x="6" y="12" width="20" height="40" rx="4" /><rect x="38" y="12" width="20" height="40" rx="4" /><path d="M27 26 L37 26 M33 22 L37 26 L33 30 M37 38 L27 38 M31 34 L27 38 L31 42" fill="none" /></g>}
+      {kind === "people" && <g {...common}><circle cx="20" cy="22" r="7" /><circle cx="44" cy="22" r="7" /><path d="M8 50 C 8 38, 32 38, 32 50 Z M32 50 C 32 38, 56 38, 56 50 Z" /></g>}
       {kind === "chain" && <g {...common}><rect x="6" y="24" width="22" height="16" rx="8" /><rect x="36" y="24" width="22" height="16" rx="8" /><rect x="22" y="28" width="20" height="8" rx="4" fill="none" /></g>}
-      {kind === "gear" && <path {...common} d="M32 12l4 6 7-2 1 7 7 2-3 6 5 5-6 4 1 7-7 0-2 7-6-4-6 4-2-7-7 0 1-7-6-4 5-5-3-6 7-2 1-7 7 2z" />}
       {kind === "window" && <g {...common}><rect x="8" y="12" width="48" height="40" rx="5" /><line x1="8" y1="22" x2="56" y2="22" /></g>}
       {kind === "slab" && <rect x="14" y="8" width="36" height="48" rx="4" {...common} />}
-      {kind === "phone" && <g {...common}><rect x="20" y="6" width="24" height="52" rx="6" /><circle cx="32" cy="51" r="2" fill="none" /></g>}
     </svg>
   );
 }

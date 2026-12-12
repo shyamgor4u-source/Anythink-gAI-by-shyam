@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { SceneProps } from "../App";
 import { SceneLayout, Lines } from "../components/SceneLayout";
 import { Btn, Actions, ExtLink } from "./ui";
-import { FILMSTRIP } from "../data/scenes";
+import { FILMSTRIP, PARALLEL_SNAPS, PARALLEL_THUMB } from "../data/scenes";
 import { LINKS } from "../config/brand";
 import { ripple } from "../lib/bus";
 import { foley } from "../audio/foley";
@@ -32,108 +32,16 @@ function useCanvasLoop(draw: (ctx: CanvasRenderingContext2D, w: number, h: numbe
   return ref;
 }
 
-/* ---------------- F03 Banaras, 2005 ---------------- */
-type Drop = { x: number; y: number; r: number; vy: number; trail: number };
-export function Banaras({ scene, go, still }: SceneProps) {
-  const [jump, setJump] = useState(false);
-  const mouse = useRef({ x: window.innerWidth * 0.62, y: window.innerHeight * 0.55 });
-  const drops = useRef<Drop[]>([]);
-  const ribbon = useRef<{ x: number; y: number }[]>([]);
-  const jumpRef = useRef(false);
-  jumpRef.current = jump;
-
-  useEffect(() => {
-    const m = (e: PointerEvent) => { mouse.current = { x: e.clientX, y: e.clientY }; };
-    window.addEventListener("pointermove", m);
-    foley.play("rain", 0.6);
-    return () => window.removeEventListener("pointermove", m);
-  }, []);
-
-  const canvas = useCanvasLoop((ctx, w, h, t) => {
-    ctx.clearRect(0, 0, w, h);
-    // fine falling rain streaks
-    ctx.strokeStyle = "rgba(243,239,230,0.10)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let i = 0; i < 140; i++) {
-      const sx = ((i * 97.13) % 1) * w + ((i * 53) % w);
-      const x = (sx + t * 60) % w;
-      const y = ((i * 131.7 + t * (700 + (i % 7) * 60)) % (h + 80)) - 40;
-      ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 18);
-    }
-    ctx.stroke();
-
-    // droplets on glass: grow, then run down with a trail
-    const D = drops.current;
-    if (D.length < (w < 768 ? 40 : 80) && Math.random() < 0.5) D.push({ x: Math.random() * w, y: Math.random() * h * 0.9, r: 1.5 + Math.random() * 4.5, vy: 0, trail: 0 });
-    for (let i = D.length - 1; i >= 0; i--) {
-      const d = D[i];
-      if (d.r > 3.6 && Math.random() < 0.02) d.vy = 1.5 + Math.random() * 3;
-      if (d.vy > 0) { d.y += d.vy * (jumpRef.current ? 6 : 1); d.trail = Math.min(d.trail + d.vy, 90); d.x += Math.sin(d.y * 0.05) * 0.3; }
-      if (d.y > h + 20) { D.splice(i, 1); continue; }
-      if (d.trail > 0) {
-        const g = ctx.createLinearGradient(d.x, d.y - d.trail, d.x, d.y);
-        g.addColorStop(0, "rgba(243,239,230,0)"); g.addColorStop(1, "rgba(243,239,230,0.18)");
-        ctx.strokeStyle = g; ctx.lineWidth = d.r * 0.7; ctx.beginPath(); ctx.moveTo(d.x, d.y - d.trail); ctx.lineTo(d.x, d.y); ctx.stroke();
-      }
-      const rg = ctx.createRadialGradient(d.x - d.r * 0.3, d.y - d.r * 0.4, 0, d.x, d.y, d.r);
-      rg.addColorStop(0, "rgba(255,248,235,0.85)"); rg.addColorStop(0.35, "rgba(200,180,150,0.25)"); rg.addColorStop(1, "rgba(30,20,15,0.35)");
-      ctx.fillStyle = rg; ctx.beginPath(); ctx.ellipse(d.x, d.y, d.r, d.r * 1.15, 0, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // the soft red silk ribbon, drifting toward the cursor
-    const N = 26;
-    const R = ribbon.current;
-    const taut = jumpRef.current;
-    if (R.length !== N) for (let i = 0; i < N; i++) R[i] = { x: w * (0.4 + i * 0.02), y: h * 0.6 };
-    const head = taut ? { x: -w * 0.2, y: h * 0.5 } : { x: mouse.current.x, y: mouse.current.y };
-    for (let i = 0; i < N; i++) {
-      const target = taut ? { x: w * 1.2 - (i / (N - 1)) * w * 1.4, y: h * 0.5 } :
-        i === 0 ? head : { x: R[i - 1].x + Math.sin(t * 0.8 + i * 0.5) * 14 + 6, y: R[i - 1].y + 10 + Math.cos(t * 0.6 + i * 0.35) * 10 };
-      const k = taut ? 0.18 : i === 0 ? 0.035 : 0.25;
-      R[i].x += (target.x - R[i].x) * k; R[i].y += (target.y - R[i].y) * k;
-    }
-    for (let pass = 0; pass < 2; pass++) {
-      ctx.beginPath();
-      ctx.moveTo(R[0].x, R[0].y);
-      for (let i = 1; i < N - 1; i++) { const mx = (R[i].x + R[i + 1].x) / 2, my = (R[i].y + R[i + 1].y) / 2; ctx.quadraticCurveTo(R[i].x, R[i].y, mx, my); }
-      ctx.strokeStyle = pass === 0 ? "rgba(163,34,28,0.85)" : "rgba(255,170,140,0.35)";
-      ctx.lineWidth = pass === 0 ? (w < 768 ? 9 : 14) : 2;
-      ctx.lineCap = "round";
-      ctx.shadowColor = "rgba(200,40,30,0.8)"; ctx.shadowBlur = pass === 0 ? 24 : 0;
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-    }
-  }, still);
-
-  const doJump = () => {
-    setJump(true);
-    stage.wipeFrom = { x: 0, y: window.innerHeight / 2 };
-    foley.play("pour");
-    setTimeout(() => go("parallel-us"), still ? 60 : 900);
-  };
-
-  return (
-    <>
-      <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(180deg, rgba(110,70,30,.18), rgba(60,30,10,.12))", mixBlendMode: "color" }} />
-      <canvas ref={canvas} className="absolute inset-0 h-full w-full pointer-events-none transition-transform duration-700" style={{ transform: jump ? "translateX(-30vw) skewX(-8deg)" : "none", filter: jump ? "blur(3px)" : "none" }} aria-hidden />
-      <SceneLayout scene={scene} headlineClass="max-w-[13ch]">
-        <Lines lines={scene.lines} />
-        <Actions><Btn onClick={doJump} sound="swell">Jump 21 years</Btn></Actions>
-      </SceneLayout>
-    </>
-  );
-}
-
-/* ---------------- F04 Mumbai Central, 2026 ---------------- */
+/* ---------------- F06 The Parallel Us ---------------- */
 function graphemes(s: string) {
   const Seg = (Intl as unknown as { Segmenter?: new (l: string, o: { granularity: string }) => { segment: (s: string) => Iterable<{ segment: string }> } }).Segmenter;
   return Seg ? Array.from(new Seg("hi", { granularity: "grapheme" }).segment(s), (x) => x.segment) : Array.from(s);
 }
 export function ParallelUs({ scene, go, still }: SceneProps) {
-  const [hindi, english] = scene.lines;
+  const [hindi, english, about] = scene.lines;
   const parts = useRef(graphemes(hindi)).current;
   const [n, setN] = useState(still ? parts.length : 0);
+  const [snap, setSnap] = useState(1);
   useEffect(() => {
     if (still) return;
     let i = 0;
@@ -163,6 +71,35 @@ export function ParallelUs({ scene, go, still }: SceneProps) {
     ctx.globalCompositeOperation = "source-over";
   }, still);
 
+  const pick = (i: number, el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    ripple(r.left + r.width / 2, r.top + r.height / 2, 0.9);
+    foley.play("click");
+    setSnap(i);
+  };
+
+  const gallery = (
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 md:gap-4 px-4 md:pl-[1vw] md:pr-[5vw]">
+      <ul className="flex w-full max-w-[760px] h-[min(62vh,560px)] max-md:h-full max-md:max-h-[300px] gap-1.5 md:gap-3" aria-label="Snapshots from The Parallel Us">
+        {PARALLEL_SNAPS.map((s, i) => {
+          const on = snap === i;
+          return (
+            <li key={s.src} className="relative min-w-0 rise transition-[flex-grow] duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)]" style={{ flexGrow: on ? 2.6 : 1, flexBasis: 0, animationDelay: `${0.15 + i * 0.1}s` }}>
+              <button type="button" onClick={(e) => pick(i, e.currentTarget)} aria-pressed={on} aria-label={`Snapshot: ${s.alt}`}
+                className={"group relative block h-full w-full overflow-hidden rounded-[18px] md:rounded-[22px] border cursor-pointer transition-all duration-700 " + (on ? "border-[#E0574B]/70 shadow-[0_0_40px_rgba(163,34,28,.45)]" : "border-white/10 hover:border-white/30")}>
+                <img src={s.src} alt={s.alt} loading="eager" className="absolute inset-0 h-full w-full object-cover transition-all duration-[900ms]"
+                  style={{ objectPosition: "50% 35%", filter: on ? "none" : "saturate(.6) brightness(.6)", transform: on ? "scale(1.02)" : "scale(1.08)" }} />
+                <span aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, transparent 55%, rgba(7,6,5,.85))" }} />
+                <span className="absolute left-3 right-3 bottom-2.5 md:bottom-3.5 text-left font-display text-[11px] md:text-[13px] leading-tight text-paper transition-opacity duration-500 whitespace-nowrap overflow-hidden text-ellipsis" style={{ opacity: on ? 1 : 0 }}>{s.cap}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="text-[11px] md:text-[12px] text-ash">Stills from Episode 1 · tap a frame</p>
+    </div>
+  );
+
   return (
     <>
       <canvas ref={canvas} className="absolute inset-0 h-full w-full pointer-events-none" aria-hidden />
@@ -172,28 +109,35 @@ export function ParallelUs({ scene, go, still }: SceneProps) {
         clipPath: "polygon(0 0,100% 0,100% 100%,50% 94%,0 100%)", animation: still ? undefined : "ribbonDrop 1.6s cubic-bezier(.22,1,.36,1) both",
       }} />
       <style>{"@keyframes ribbonDrop{from{transform:translateY(-100%)}to{transform:none}}"}</style>
-      <SceneLayout scene={scene} headlineClass="max-w-[14ch]">
+      <SceneLayout scene={scene} stage={gallery} headlineClass="max-w-[14ch]" textClass="md:!gap-4">
         <div className="max-w-[34rem]">
-          <p lang="hi" className="font-hindi text-[clamp(1.15rem,1.7vw,1.6rem)] leading-[1.55] text-paper min-h-[3.1em]" aria-label={hindi}>
+          <p lang="hi" className="font-hindi text-[clamp(1.05rem,1.5vw,1.4rem)] leading-[1.5] text-paper min-h-[3em]" aria-label={hindi}>
             <span aria-hidden>{parts.slice(0, n).join("")}</span>
             <span aria-hidden className="inline-block w-[2px] h-[1em] align-[-0.12em] ml-0.5 bg-[#E0574B]" style={{ animation: "pulse 1s steps(2) infinite", opacity: done ? 0 : 1 }} />
           </p>
-          <p className="lede italic mt-2 transition-all duration-1000" style={{ opacity: done ? 1 : 0, transform: done ? "none" : "translateY(8px)" }}>{english}</p>
+          <p className="lede italic mt-1 transition-all duration-1000" style={{ opacity: done ? 1 : 0, transform: done ? "none" : "translateY(8px)" }}>{english}</p>
+          <p className="text-[13px] leading-snug text-ash mt-2 max-md:hidden">{about}</p>
         </div>
+        <a href={LINKS.youtubeEpisode} target="_blank" rel="noopener noreferrer" onClick={() => foley.play("click")}
+          className="group max-md:hidden flex w-fit items-center gap-3 rounded-2xl border border-white/12 bg-black/30 p-1.5 pr-4 transition-colors hover:border-[#E0574B]/70">
+          <img src={PARALLEL_THUMB} alt="Episode 1 thumbnail: young Meera in 2005 and Meera in 2026" className="h-[54px] w-[96px] rounded-xl object-cover" />
+          <span className="flex flex-col"><span className="text-[11px] uppercase tracking-[0.14em] text-ash">Episode 1</span><span className="font-display text-[14px] text-paper">Watch on YouTube ↗</span></span>
+          <span className="sr-only">(opens in a new tab)</span>
+        </a>
         <Actions>
-          <ExtLink href={LINKS.youtubeEpisode} className="btn btn-solid">
+          <ExtLink href={LINKS.youtubeChannel} className="btn btn-solid">
             <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden><path fill="#A3221C" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3-5.8 3z" /></svg>
-            Watch on YouTube
+            YouTube
           </ExtLink>
-          <ExtLink href={LINKS.instagramParallel}>Follow on Instagram</ExtLink>
+          <ExtLink href={LINKS.instagramParallel}>Instagram</ExtLink>
+          <button type="button" className="link-quiet" onClick={() => { foley.play("click"); go("made-with-ai"); }}>How it was made →</button>
         </Actions>
-        <div><button type="button" className="link-quiet" onClick={() => { foley.play("click"); go("made-with-ai"); }}>How it was made →</button></div>
       </SceneLayout>
     </>
   );
 }
 
-/* ---------------- F05 Made with AI ---------------- */
+/* ---------------- F07 Made with AI ---------------- */
 export function MadeWithAI({ scene, go }: SceneProps) {
   const [flipped, setFlipped] = useState<boolean[]>([false, false, false, false]);
   const count = flipped.filter(Boolean).length;
@@ -248,8 +192,8 @@ export function MadeWithAI({ scene, go }: SceneProps) {
       <SceneLayout scene={scene} stage={cards} headlineClass="max-w-[14ch]">
         <Lines lines={scene.lines} />
         <Actions>
-          <Btn onClick={() => go("slatora-edits")} sound="pour">Open the studio</Btn>
-          <Btn variant="ghost" onClick={() => go("crossroads")} sound="click">Choose another thought</Btn>
+          <Btn onClick={() => go("copilot")} sound="pour">What's being built now</Btn>
+          <Btn variant="ghost" onClick={() => go("parallel-us")} sound="click">Back to the series</Btn>
         </Actions>
       </SceneLayout>
     </div>

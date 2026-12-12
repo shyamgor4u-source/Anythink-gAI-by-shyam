@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { SCENES, type SceneId } from "../data/scenes";
+import { SCENES, SCENE_COUNT_WORD, type SceneId } from "../data/scenes";
 import { Wordmark } from "./Wordmark";
 import { foley } from "../audio/foley";
 
 const BRANCH_COLOR: Record<string, string> = {
-  Entry: "#F3EFE6", Crossroads: "#F3EFE6", "A feeling": "#A3221C", "A problem": "#7FD3E6", "A dream": "#E0B15A", Ending: "#E0B15A",
+  Entry: "#F3EFE6", Career: "#F5D08A", Reports: "#7FD3E6", Builds: "#E0B15A", "A love story": "#A3221C", "Now building": "#7FD3E6", Ending: "#E0B15A",
 };
 
 interface Props { current: SceneId; visited: Set<SceneId>; go: (id: SceneId) => void; hidden?: boolean }
@@ -22,7 +22,7 @@ export function Chrome({ current, visited, go, hidden }: Props) {
   return (
     <>
       <header className={"fixed inset-x-0 top-0 z-40 flex items-center justify-between px-5 sm:px-8 md:px-[2.6vw] h-16 transition-opacity duration-700 " + (hidden ? "opacity-0 pointer-events-none" : "opacity-100")}>
-        <button onClick={() => { foley.play("click"); go("crossroads"); }} className="text-[22px] md:text-[24px] leading-none cursor-pointer hover:opacity-80 transition-opacity" aria-label="Anythink/g AI: back to the three thoughts">
+        <button onClick={() => { foley.play("click"); go("thinker"); }} className="text-[22px] md:text-[24px] leading-none cursor-pointer hover:opacity-80 transition-opacity" aria-label="Anythink/g AI: back to the start">
           <Wordmark />
         </button>
         <div className="flex items-center gap-2">
@@ -80,7 +80,7 @@ function IndexOverlay({ current, visited, onPick, onClose }: { current: SceneId;
       <div className="mx-auto max-w-6xl px-5 sm:px-8 py-20 md:py-24" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-end justify-between gap-6 mb-8 md:mb-12">
           <div>
-            <div className="eyebrow mb-3">Index · thirteen scenes</div>
+            <div className="eyebrow mb-3">Index · {SCENE_COUNT_WORD} scenes</div>
             <h2 className="headline !text-[clamp(2rem,4vw,3.4rem)]">Every scene, <span className="accent">one</span> thought.</h2>
           </div>
           <button onClick={onClose} className="btn btn-ghost !h-10" autoFocus>Close</button>
