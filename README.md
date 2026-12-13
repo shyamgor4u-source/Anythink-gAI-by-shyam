@@ -1,6 +1,6 @@
 # Anythink/g AI
 
-A click-driven, cinematic story site (F00–F12). Vite + React 19 + TypeScript + Tailwind CSS v4 + Three.js (custom GLSL liquid shader) + Web Audio foley. Design contract: [DESIGN.md](./DESIGN.md).
+A click-driven, cinematic story site (F00–F14, ending with a free AI skills pack at /#gift). Vite + React 19 + TypeScript + Tailwind CSS v4 + Three.js (custom GLSL liquid shader) + Web Audio foley. Design contract: [DESIGN.md](./DESIGN.md).
 
 ```bash
 npm install

@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SceneProps } from "../App";
 import { SceneLayout, Lines } from "../components/SceneLayout";
 import { Btn, Actions } from "./ui";
-import { PROJECTS, STUDIO_PANES } from "../data/scenes";
+import { PROJECTS, STUDIO_PANES, VFX_STILLS } from "../data/scenes";
 import { ripple } from "../lib/bus";
 import { foley } from "../audio/foley";
 import { stage } from "../stage/stageControl";
@@ -63,7 +63,8 @@ export function CreativeIntelligence({ scene, go }: SceneProps) {
 
 /* ---------------- F10 Video & image generation: the director's studio ---------------- */
 type PaneK = (typeof STUDIO_PANES)[number]["k"];
-export function Studio({ scene, go }: SceneProps) {
+export function Studio({ scene, go, still }: SceneProps) {
+  const [mode, setMode] = useState<"reel" | "studio">("reel");
   const [pane, setPane] = useState<PaneK>("prompt");
   const [nonce, setNonce] = useState(0);
   const choose = (k: PaneK, el: HTMLElement) => {
@@ -79,8 +80,8 @@ export function Studio({ scene, go }: SceneProps) {
     director: ["director_brief.txt", "Feedback applied: slower push-in"],
   };
 
-  const studio = (
-    <div className="absolute inset-0 flex flex-col justify-center gap-3 md:gap-4 px-4 md:pl-[2vw] md:pr-[4vw]">
+  const panes = (
+    <>
       {/* preview stage */}
       <div key={nonce} className="glass relative mx-auto w-full max-w-[720px] aspect-[16/9] max-md:aspect-[16/8] rounded-[22px] overflow-hidden scene-enter">
         <Preview k={pane} />
@@ -103,16 +104,109 @@ export function Studio({ scene, go }: SceneProps) {
         <span className="text-ash">Review</span>
         <span className="rounded-full border border-white/15 px-2.5 py-1 text-paper/80">Download</span>
       </div>
+    </>
+  );
+
+  const studio = (
+    <div className="absolute inset-0 flex flex-col justify-center gap-2.5 md:gap-4 px-4 md:pl-[2vw] md:pr-[4vw]">
+      <div className="mx-auto flex w-full max-w-[720px] items-center justify-between gap-3">
+        <div role="tablist" aria-label="Studio view" className="glass inline-flex rounded-full p-1">
+          {([["reel", "The reel"], ["studio", "The studio"]] as const).map(([k, l]) => (
+            <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => { foley.play("click"); setMode(k); }}
+              className={"h-7 rounded-full px-3.5 text-[11px] uppercase tracking-[0.14em] cursor-pointer transition-colors duration-300 " + (mode === k ? "bg-paper text-night" : "text-ash hover:text-paper")}>{l}</button>
+          ))}
+        </div>
+        <span className="text-[10.5px] uppercase tracking-[0.16em] text-ash max-sm:hidden">{mode === "reel" ? "Movie scene · VFX · AI-generated" : "Prompt → director's cut"}</span>
+      </div>
+      {mode === "reel" ? <Reel still={still} /> : panes}
     </div>
   );
 
   return (
     <SceneLayout scene={scene} stage={studio} headlineClass="max-w-[13ch]" stageClass="md:col-span-1">
-      <div><span className="status-pill">Getting ready for Pilot</span></div>
-      <Lines lines={scene.lines} max={2} />
+      <div className="max-md:hidden"><span className="status-pill">Getting ready for Pilot</span></div>
+      <div className="flex flex-col gap-2.5 max-w-[34rem]">
+        <p className="lede">{scene.lines[0]}</p>
+        <p className="lede max-md:hidden">{scene.lines[1]}</p>
+      </div>
       <p className="text-[12px] leading-relaxed text-ash max-w-[32rem] max-md:hidden">Also in the plan: extend, edit or remake an output. Lipsync, voice, transcript and effects, offered as they're validated.</p>
       <Actions><Btn onClick={() => go("friday")} sound="pour">Meet Friday</Btn><Btn variant="ghost" onClick={() => go("contact")} sound="click">Build with us</Btn></Actions>
     </SceneLayout>
+  );
+}
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+const TAKE_MS = 4800;
+
+/** F10 reel: AI-generated movie stills of Shyam, framed like film takes. Click / Enter / arrows cycle with a crossfade. */
+function Reel({ still }: { still: boolean }) {
+  const [i, setI] = useState(0);
+  const [auto, setAuto] = useState(!still);
+  const tc = useRef<HTMLSpanElement>(null);
+  const n = VFX_STILLS.length;
+  const v = VFX_STILLS[i];
+  const pick = (j: number, el?: HTMLElement) => {
+    setAuto(false);
+    setI(((j % n) + n) % n);
+    foley.play("click");
+    if (el) { const r = el.getBoundingClientRect(); ripple(r.left + r.width / 2, r.top + r.height / 2, 0.8); }
+  };
+  useEffect(() => { if (!auto) return; const t = setTimeout(() => setI((x) => (x + 1) % n), TAKE_MS); return () => clearTimeout(t); }, [auto, i, n]);
+  useEffect(() => { const s = VFX_STILLS[i]; stage.still = s.portrait ? null : s.src; }, [i]);
+  useEffect(() => () => { stage.still = null; }, []);
+  useEffect(() => {
+    if (tc.current) tc.current.textContent = "01:0" + (i + 1) + ":00:00";
+    if (still) return;
+    let raf = 0; const t0 = performance.now();
+    const loop = (t: number) => {
+      const f = Math.floor((t - t0) / (1000 / 24));
+      if (tc.current) tc.current.textContent = `01:0${i + 1}:${pad2(Math.floor(f / 24) % 60)}:${pad2(f % 24)}`;
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [still, i]);
+
+  return (
+    <>
+      <div className="relative mx-auto w-full max-w-[720px] aspect-[16/9] rounded-[18px] overflow-hidden bg-black shadow-[0_0_0_1px_rgba(224,177,90,.3),0_30px_80px_rgba(0,0,0,.65)]">
+        {VFX_STILLS.map((s, j) => (
+          <div key={s.k} className="absolute inset-0" style={{ opacity: j === i ? 1 : 0, transition: still ? "none" : "opacity .9s ease" }} aria-hidden={j !== i || undefined}>
+            {s.portrait && <img src={s.src} alt="" className="absolute inset-0 h-full w-full object-cover scale-110 blur-2xl opacity-40" />}
+            <img src={s.src} alt={j === i ? s.alt : ""} draggable={false} className={"absolute inset-0 h-full w-full " + (s.portrait ? "object-contain" : "object-cover")}
+              style={{ objectPosition: s.pos, transform: !still && j === i ? "scale(1.07)" : "scale(1)", transition: still ? "none" : "transform 6.5s linear" }} />
+          </div>
+        ))}
+        <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse 80% 75% at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%)" }} />
+        {/* letterbox bars + slate labels */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[11%] bg-black flex items-center justify-between px-3 md:px-4 text-[9.5px] md:text-[10.5px] uppercase tracking-[0.18em] text-paper/80 font-display">
+          <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#ff3b30]" style={{ animation: still ? undefined : "pulse 1.4s ease-in-out infinite" }} />Rec · {v.take}</span>
+          <span className="text-[#F5D08A]">AI-generated still</span>
+        </div>
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[11%] bg-black flex items-center justify-between px-3 md:px-4 text-[9.5px] md:text-[10.5px] uppercase tracking-[0.18em] font-display">
+          <span key={v.k} className="text-[#F5D08A] rise">{v.take} · {v.cap}<span className="text-ash max-sm:hidden"> · {v.note}</span></span>
+          <span ref={tc} className="tabular-nums text-paper/70">01:01:00:00</span>
+        </div>
+        <button type="button" className="absolute inset-0 z-[2] cursor-pointer rounded-[18px] outline-none focus-visible:shadow-[inset_0_0_0_2px_#E0B15A]"
+          aria-label={`Next take. Now showing ${v.take}, ${v.cap}`}
+          onClick={(e) => pick(i + 1, e.currentTarget)}
+          onKeyDown={(e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); pick(i + (e.key === "ArrowRight" ? 1 : -1), e.currentTarget); } }} />
+      </div>
+      <p className="mx-auto w-full max-w-[720px] text-[12px] md:text-[13px] text-paper/80"><span className="text-[#F5D08A]">Me, four outfits, one building.</span> Every frame AI-generated.</p>
+      <ul className="mx-auto grid w-full max-w-[720px] grid-cols-4 gap-2" aria-label="Takes">
+        {VFX_STILLS.map((s, j) => (
+          <li key={s.k}>
+            <button type="button" aria-pressed={j === i} aria-label={`${s.take} · ${s.cap}`} onClick={(e) => pick(j, e.currentTarget)}
+              className={"relative block w-full aspect-[16/9] max-md:aspect-[16/8] overflow-hidden rounded-xl border cursor-pointer transition-all duration-500 " + (j === i ? "border-gold/80 shadow-[0_0_18px_rgba(224,177,90,.35)]" : "border-white/12 opacity-55 hover:opacity-100")}>
+              <img src={s.src} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: s.portrait ? "50% 28%" : "50% 30%" }} />
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-2 pb-1 pt-3 text-left text-[9.5px] md:text-[10.5px] uppercase tracking-[0.12em] text-paper">{pad2(j + 1)}<span className="max-sm:hidden"> · {s.cap}</span></span>
+              {j === i && auto && <span key={"p" + i} aria-hidden className="absolute left-0 top-0 h-[2px] bg-gold" style={{ animation: `reelProgress ${TAKE_MS}ms linear forwards` }} />}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <style>{"@keyframes reelProgress{from{width:0}to{width:100%}}"}</style>
+    </>
   );
 }
 

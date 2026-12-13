@@ -5,7 +5,7 @@ export type Branch = "Entry" | "Career" | "Reports" | "Builds" | "A love story" 
 
 export type SceneId =
   | "prelude" | "thinker" | "career-start" | "cignex" | "reports" | "projects" | "parallel-us" | "made-with-ai"
-  | "copilot" | "creative-intelligence" | "studio" | "friday" | "builder" | "contact";
+  | "copilot" | "creative-intelligence" | "studio" | "friday" | "builder" | "gift" | "contact";
 
 export interface Scene {
   f: string;
@@ -36,7 +36,7 @@ export const SCENES: Scene[] = [
     eyebrow: "Prelude", headline: "Anythink/g AI", lines: ["Every click changes the story."] },
   { f: "F01", id: "thinker", title: "The Thinker", branch: "Entry", mood: "night",
     eyebrow: "Anythink/g AI · by Shyam Gor", headline: "Anything you can think, you can build.", accent: "think,",
-    lines: ["This is the story of one career and everything it became: thirteen years of hiring, the dashboards, the first builds, a love story, and what's being built now."],
+    lines: ["This is the story of one career and everything it became: thirteen years of hiring, the dashboards, the first builds, a love story, and what's being built now. And a gift at the end."],
     image: IMG("f01-thinker.jpg"), focus: [0.72, 0.5], focusMobile: 0.95, imageAmount: 1 },
   { f: "F02", id: "career-start", title: "Where it started, 2010", branch: "Career", mood: "night",
     eyebrow: "Chapter one · Where it started", headline: "Before the AI, there were people.", accent: "people.",
@@ -67,8 +67,8 @@ export const SCENES: Scene[] = [
     lines: ["The broader business and product vision, and the longest build of the three.", "At its centre is a business brain. It's still in discovery, and it's coming later."] },
   { f: "F10", id: "studio", title: "Video & image generation", branch: "Now building", mood: "gold",
     eyebrow: "Now building · 3 of 3", headline: "Video & image generation, with a director's cut.", accent: "director's",
-    lines: ["Prompt writing, image and video generation and director's cuts in one studio: turn prompts and your own media into AI video and creative assets, then review and download them.", "Your media stays private to your account. Costs and status are shown clearly."],
-    image: IMG("f10-director-studio.jpg"), focus: [0.75, 0.5], focusMobile: 1, imageAmount: 0.42 },
+    lines: ["Prompt writing, image and video generation and director's cuts, in one studio.", "Turn prompts and your own media into AI video and movie-grade stills, then review and download them. Your media stays private to your account; costs and status are shown clearly."],
+    image: IMG("vfx-empire-suit.jpg"), focus: [0.12, 0.5], focusMobile: 0.08, imageAmount: 0.3 },
   { f: "F11", id: "friday", title: `${A} wakes`, branch: "Now building", mood: "cyan",
     eyebrow: `Alongside · ${A}`, headline: `Say ${A}. It wakes.`, accent: `${A}.`,
     lines: [`${A} is the voice-first assistant Shyam is building for himself. It plans the day, researches, drafts and remembers, and asks for his yes before it sends, books, dials or posts anything.`] },
@@ -79,7 +79,10 @@ export const SCENES: Scene[] = [
       "Global Manager, Resource & Talent Management at CIGNEX, Ahmedabad.",
       `Building AI in public: dashboards, small builds, The Parallel Us, ${A}, and three platforms in the making.`,
     ] },
-  { f: "F13", id: "contact", title: "Your thought next", branch: "Ending", mood: "night",
+  { f: "F13", id: "gift", title: "A gift for you", branch: "Ending", mood: "gold",
+    eyebrow: "Before you go · A gift for you", headline: "Ten AI skills. Yours, free.", accent: "free.",
+    lines: ["10 ready-to-use AI skills. Free. No sign-up.", "The Anythink/g AI Everyday Skills pack. Paste one into ChatGPT, Claude or Gemini. It asks a few questions, then shows you a draft to approve."] },
+  { f: "F14", id: "contact", title: "Your thought next", branch: "Ending", mood: "night",
     eyebrow: "Your turn", headline: "What will you think next?", accent: "think",
     lines: ["Tell us the idea. We'll reply with how we'd build it."] },
 ];
@@ -164,6 +167,30 @@ export const ASSISTANT_STATES = [
 ];
 
 export const HIRING_STEPS = ["Find", "Screen for context", "Match", "Plan the bench"];
+
+/* ---------- F10: the VFX reel (AI-generated stills of Shyam) ---------- */
+export const VFX_STILLS = [
+  { k: "suit", src: IMG("vfx-empire-suit.jpg"), take: "Take 01", cap: "The suit", note: "Golden hour · on the edge", portrait: false, pos: "55% 40%",
+    alt: "AI-generated movie still: Shyam Gor in a black three-piece suit, standing on the edge of the Empire State Building at golden hour" },
+  { k: "jump", src: IMG("vfx-empire-jump.jpg"), take: "Take 02", cap: "The leap", note: "Night rain · mid-air", portrait: false, pos: "55% 35%",
+    alt: "AI-generated movie still: Shyam Gor in a leather jacket, leaping off the Empire State Building at night in the rain" },
+  { k: "walk", src: IMG("vfx-empire-walk.jpg"), take: "Take 03", cap: "The trench coat", note: "Blue hour · steel beam", portrait: false, pos: "45% 40%",
+    alt: "AI-generated movie still: Shyam Gor in a camel trench coat, walking a steel beam high above Manhattan at blue hour" },
+  { k: "kurta", src: IMG("vfx-empire-kurta.jpg"), take: "Take 04", cap: "The kurta", note: "Sunrise · on the ledge", portrait: true, pos: "50% 50%",
+    alt: "AI-generated movie still: Shyam Gor in a white kurta and Nehru jacket, sitting on a ledge of the Empire State Building at sunrise" },
+] as const;
+
+/* ---------- F13: the free gift ---------- */
+export const GIFT = {
+  file: "anythinkg-ai-everyday-skills.zip",
+  zip: `${import.meta.env.BASE_URL}gift/anythinkg-ai-everyday-skills.zip`,
+  size: "40 KB",
+  name: "Anythink/g AI Everyday Skills",
+} as const;
+export const GIFT_SKILLS = [
+  "What should I do today?", "Explain this simply", "Translate my message", "Write my work update", "Clean up this list",
+  "Turn this into a post", "Notes to checklist", "Polish my email", "Write my follow-up", "Summarize this",
+] as const;
 
 export const STUDIO_PANES = [
   { k: "prompt", title: "Prompt writing", note: "Write the prompt; model and credit cost shown before you submit." },

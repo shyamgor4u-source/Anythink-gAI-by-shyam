@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { SCENES, SCENE_COUNT_WORD, type SceneId } from "../data/scenes";
 import { Wordmark } from "./Wordmark";
 import { foley } from "../audio/foley";
+import { GiftGlyph } from "../scenes/Ending";
 
 const BRANCH_COLOR: Record<string, string> = {
   Entry: "#F3EFE6", Career: "#F5D08A", Reports: "#7FD3E6", Builds: "#E0B15A", "A love story": "#A3221C", "Now building": "#7FD3E6", Ending: "#E0B15A",
@@ -26,6 +27,12 @@ export function Chrome({ current, visited, go, hidden }: Props) {
           <Wordmark />
         </button>
         <div className="flex items-center gap-2">
+          {current !== "gift" && (
+            <button onClick={() => { foley.play("click"); go("gift"); }} aria-label="Free AI skills pack: jump to the gift"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-gold/50 bg-gold/10 px-3 text-[12px] uppercase tracking-[0.12em] text-[#F5D08A] backdrop-blur cursor-pointer transition-colors hover:border-gold hover:bg-gold/20 hover:text-paper">
+              <GiftGlyph /><span className="max-[400px]:hidden">Free pack</span>
+            </button>
+          )}
           <button onClick={toggleSound} aria-pressed={sound} className="btn btn-ghost !h-9 !px-3.5 !text-[12px] tracking-[0.12em] uppercase" aria-label={sound ? "Sound on. Turn sound off" : "Sound off. Turn sound on"}>
             <SoundGlyph on={sound} /> <span className="hidden sm:inline">Sound</span>
           </button>

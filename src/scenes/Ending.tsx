@@ -3,6 +3,7 @@ import type { SceneProps } from "../App";
 import { Headline } from "../components/SceneLayout";
 import { Btn, Droplet } from "./ui";
 import { PERSON, SOCIALS } from "../config/brand";
+import { GIFT } from "../data/scenes";
 import { ripple } from "../lib/bus";
 import { foley } from "../audio/foley";
 import { stage } from "../stage/stageControl";
@@ -29,6 +30,12 @@ export function Builder({ scene, go, still }: SceneProps) {
           {scene.lines.map((l, i) => <p key={l} className={"lede " + (i === 2 ? "max-md:hidden" : "")}>{l}</p>)}
         </div>
         <ul className="rise flex flex-wrap gap-1.5 md:gap-2 max-w-[34rem]" style={{ animationDelay: ".55s" }} aria-label="Links">
+          <li>
+            <a href="#gift" onClick={() => foley.play("click")}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-gold/55 bg-gold/10 px-3 text-[12px] md:text-[12.5px] text-[#F5D08A] backdrop-blur transition-colors hover:border-gold hover:text-paper">
+              <GiftGlyph /> Free AI skills pack
+            </a>
+          </li>
           {SOCIALS.map((s) => (
             <li key={s.label}>
               <a href={s.href} target={s.href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer" onClick={() => foley.play("click")}
@@ -39,7 +46,7 @@ export function Builder({ scene, go, still }: SceneProps) {
           ))}
         </ul>
         <a href={`mailto:${PERSON.email}`} className="rise text-[13px] text-ash hover:text-paper w-fit" style={{ animationDelay: ".6s" }}>{PERSON.email}</a>
-        <div className="rise pt-1" style={{ animationDelay: ".7s" }}><Btn onClick={() => go("contact")}>What will you think next?</Btn></div>
+        <div className="rise pt-1" style={{ animationDelay: ".7s" }}><Btn onClick={() => go("gift")}>Before you go: a gift</Btn></div>
       </div>
 
       {/* the reveal */}
@@ -79,7 +86,15 @@ export function Builder({ scene, go, still }: SceneProps) {
   );
 }
 
-/* ---------------- F13 Your thought next ---------------- */
+export function GiftGlyph({ size = 13 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round">
+      <rect x="2" y="6" width="12" height="8" rx="1.2" /><path d="M1.5 4h13v2h-13zM8 4v10" /><path d="M8 4C6.5 1.5 4 2 4.6 3.4 5 4.2 8 4 8 4zM8 4c1.5-2.5 4-2 3.4-.6C11 4.2 8 4 8 4z" />
+    </svg>
+  );
+}
+
+/* ---------------- F14 Your thought next ---------------- */
 export function Contact({ scene, go }: SceneProps) {
   const [form, setForm] = useState({ name: "", email: "", idea: "" });
   const [sent, setSent] = useState(false);
@@ -146,7 +161,7 @@ export function Contact({ scene, go }: SceneProps) {
                 <button type="submit" className="btn btn-solid" style={{ cursor: fine ? "none" : "pointer" }}><span className="drop" />Send the thought</button>
                 <button type="button" className="link-quiet" style={{ cursor: fine ? "none" : "pointer" }} onClick={() => { foley.play("click"); go("thinker"); }}>Replay the story</button>
               </div>
-              <p className="text-[11px] text-ash/80">Sends to {PERSON.email} from your own mail app.</p>
+              <p className="text-[11px] text-ash/80">Sends to {PERSON.email} from your own mail app. · <a href={GIFT.zip} download={GIFT.file} className="text-[#F5D08A] hover:text-paper" style={{ cursor: fine ? "none" : "pointer" }} onClick={() => foley.play("click")}>Free AI skills pack ↓</a></p>
             </form>
           ) : (
             <div className="rise w-full max-w-[460px] text-center flex flex-col items-center gap-4" role="status">

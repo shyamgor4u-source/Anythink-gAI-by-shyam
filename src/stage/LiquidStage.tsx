@@ -106,9 +106,12 @@ export default function LiquidStage({ scene, onFail }: Props) {
     let wipeStart = -10;
     const tintCol = new THREE.Vector3();
     let currentId = "";
+    let currentSrc: string | undefined;
+    let appliedStill: string | null = null;
     const setScene = (s: Scene) => {
       if (s.id === currentId) return;
       currentId = s.id;
+      currentSrc = s.image; appliedStill = stage.still;
       // B -> A
       uniforms.uTexA.value = uniforms.uTexB.value; uniforms.uHasA.value = uniforms.uHasB.value;
       uniforms.uFocusA.value.copy(uniforms.uFocusB.value); uniforms.uAmtA.value = uniforms.uAmtB.value; uniforms.uFocusMA.value = uniforms.uFocusMB.value;
@@ -125,6 +128,18 @@ export default function LiquidStage({ scene, onFail }: Props) {
       uniforms.uFlash.value = 1;
       addRipple(from.x, from.y, 1.2);
     };
+    // F10 reel: swap the key frame to the active still with a liquid wipe
+    const swapStill = (src: string) => {
+      if (src === currentSrc) return;
+      currentSrc = src;
+      uniforms.uTexA.value = uniforms.uTexB.value; uniforms.uHasA.value = uniforms.uHasB.value;
+      uniforms.uFocusA.value.copy(uniforms.uFocusB.value); uniforms.uAmtA.value = uniforms.uAmtB.value; uniforms.uFocusMA.value = uniforms.uFocusMB.value;
+      uniforms.uColA.value.copy(uniforms.uColB.value); uniforms.uMoodA.value = uniforms.uMoodB.value;
+      uniforms.uTexB.value = getTex(src); uniforms.uHasB.value = 1;
+      const from = stage.wipeFrom ?? { x: w * 0.66, y: h * 0.5 };
+      uniforms.uWipeC.value.set(from.x / w, 1 - from.y / h);
+      wipeStart = uniforms.uTime.value;
+    };
     api.current = { setScene };
     setScene(sceneRef.current);
     uniforms.uWipe.value = 1; wipeStart = -10; // first scene appears without a wipe
@@ -133,6 +148,7 @@ export default function LiquidStage({ scene, onFail }: Props) {
     let running = true;
     const tick = () => {
       if (!running) return;
+      if (stage.still !== appliedStill) { appliedStill = stage.still; if (appliedStill) swapStill(appliedStill); }
       raf = requestAnimationFrame(tick);
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = (uniforms.uTime.value += dt);

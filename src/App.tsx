@@ -15,7 +15,7 @@ export interface SceneProps { scene: Scene; go: (id: SceneId) => void; visited: 
 const VIEWS: Record<SceneId, ComponentType<SceneProps>> = {
   prelude: S.Prelude, thinker: S.Thinker, "career-start": S.CareerStart, cignex: S.Cignex, reports: S.Reports, projects: S.Projects,
   "parallel-us": S.ParallelUs, "made-with-ai": S.MadeWithAI, copilot: S.Copilot, "creative-intelligence": S.CreativeIntelligence,
-  studio: S.Studio, friday: S.AssistantWakes, builder: S.Builder, contact: S.Contact,
+  studio: S.Studio, friday: S.AssistantWakes, builder: S.Builder, gift: S.Gift, contact: S.Contact,
 };
 
 const noop = () => {};
@@ -41,7 +41,7 @@ export default function App() {
     prev.current = scene;
     setStack((s) => [...s.filter((x) => x.id !== scene.id).slice(-1), scene]);
     // reset any stage overrides a scene left behind
-    stage.tint = null; stage.boost = 0; stage.wave = 0; stage.drain = 0;
+    stage.tint = null; stage.boost = 0; stage.wave = 0; stage.drain = 0; stage.still = null;
     foley.play("ripple");
     const t = setTimeout(() => setStack([scene]), 700);
     return () => clearTimeout(t);

@@ -5,7 +5,7 @@ const VISITED_KEY = "anythink.visited.v2";
 
 function readHash(): SceneId | null {
   const raw = window.location.hash.replace(/^#\/?/, "");
-  const OLD: Record<string, string> = { ojas: "friday", crossroads: "thinker", "banaras-2005": "parallel-us", hiring: "copilot", services: "projects" }; // old links
+  const OLD: Record<string, string> = { ojas: "friday", crossroads: "thinker", "banaras-2005": "parallel-us", hiring: "copilot", services: "projects", free: "gift", "free-pack": "gift", pack: "gift", skills: "gift" }; // old links
   const h = OLD[raw] ?? raw;
   return isSceneId(h) ? h : null;
 }

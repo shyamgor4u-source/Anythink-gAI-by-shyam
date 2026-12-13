@@ -6,7 +6,7 @@ const base = process.argv[2] ?? "http://127.0.0.1:4173/";
 const exe = process.env.CHROME ?? "/usr/bin/google-chrome";
 mkdirSync("shots", { recursive: true });
 
-const SCENES = ["prelude","thinker","career-start","cignex","reports","projects","parallel-us","made-with-ai","copilot","creative-intelligence","studio","friday","builder","contact"];
+const SCENES = ["prelude","thinker","career-start","cignex","reports","projects","parallel-us","made-with-ai","copilot","creative-intelligence","studio","friday","builder","gift","contact"];
 const SHOT = {};
 
 const browser = await chromium.launch({ executablePath: exe, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-sandbox"] });
@@ -28,6 +28,8 @@ for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile
     if (id === "parallel-us") { await page.locator("ul[aria-label^='Snapshots'] button").nth(2).click(); await page.waitForTimeout(1200); }
     if (id === "projects") { const b = page.locator("ul button[aria-pressed]"); await b.nth(0).click(); await b.nth(1).click(); await page.waitForTimeout(1400); }
     if (id === "made-with-ai") { await page.locator("ol button[aria-pressed]").nth(1).click(); await page.waitForTimeout(1100); }
+    if (id === "studio") { const t = page.locator("ul[aria-label='Takes'] button"); await t.nth(1).click(); await page.waitForTimeout(1300); await page.locator("button[aria-label^='Next take']").click(); await page.waitForTimeout(1300); await page.keyboard.press("ArrowRight"); await page.waitForTimeout(1300); const pressed = await page.locator("ul[aria-label='Takes'] button[aria-pressed=true]").getAttribute("aria-label"); const h = await page.evaluate(() => location.hash); console.log(vp.name, "reel take after click+key:", pressed, h); if (h !== "#studio") problems.push("[" + vp.name + "] arrow in reel left the scene"); }
+    if (id === "gift") { await page.locator("#gift-box").click({ force: true }); await page.waitForTimeout(2000); const href = await page.locator("a[download]").first().getAttribute("href"); const st = await page.evaluate(async (u) => { const r = await fetch(u, { method: "HEAD" }); return r.status + " " + r.headers.get("content-length"); }, href); console.log(vp.name, "gift download:", href, st); if (!st.startsWith("200")) problems.push("zip " + st); const chips = await page.locator("ul[aria-label^='The ten skills'] li").count(); if (chips !== 10) problems.push("chips " + chips); }
     if (id === "copilot") { const c = page.locator("ol[aria-label='How it works'] button"); for (let i = 0; i < 3; i++) { await c.nth(i).click(); await page.waitForTimeout(500); } await page.waitForTimeout(1500); }
     const m = await page.evaluate(() => {
       const W = innerWidth, H = innerHeight;
@@ -39,6 +41,7 @@ for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile
         const cs = getComputedStyle(el); if (cs.visibility === "hidden" || +cs.opacity === 0) return;
         if (r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1) bad.push(`${el.tagName} "${(el.textContent || "").trim().slice(0, 40)}" [${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)},${Math.round(r.bottom)}]`);
       });
+      document.querySelectorAll("header button").forEach((el) => { const r = el.getBoundingClientRect(); if (r.width && (r.left < -1 || r.right > W + 1)) bad.push("HEADER " + (el.textContent || "").trim()); });
       const canvas = !!document.querySelector("canvas[aria-hidden='true']") && !!document.querySelector(".fixed.inset-0.z-0 canvas");
       return { scrollW: document.documentElement.scrollWidth, scrollH: document.documentElement.scrollHeight, W, H, bad: bad.slice(0, 8), webgl: canvas };
     });
@@ -69,7 +72,7 @@ for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile
   const page = await ctx.newPage();
   page.on("console", (m) => { if (m.type() === "error") problems.push(`[reduced] console: ${m.text()}`); });
   page.on("pageerror", (e) => problems.push(`[reduced] pageerror: ${e.message}`));
-  for (const id of ["thinker", "career-start", "parallel-us", "friday", "builder"]) {
+  for (const id of ["thinker", "career-start", "parallel-us", "studio", "friday", "builder", "gift"]) {
     await page.goto(base + "#" + id, { waitUntil: "networkidle" });
     await page.waitForTimeout(1500);
     const hasGL = await page.evaluate(() => !!document.querySelector(".fixed.inset-0.z-0 canvas"));

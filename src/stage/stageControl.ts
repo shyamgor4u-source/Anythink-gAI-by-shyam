@@ -12,6 +12,8 @@ export const stage = {
   wipeFrom: null as { x: number; y: number } | null,
   /** Desaturate the world (F02 hover drains colour) */
   drain: 0,
+  /** F10 reel: the active VFX still shown as the stage key frame (16:9 only), or null */
+  still: null as string | null,
 };
 
 export const MOOD_LIGHT: Record<Mood, string> = {

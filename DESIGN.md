@@ -76,7 +76,8 @@ Off by default; the corner toggle turns it on. Pure Web Audio synthesis, zero au
 | F10 Video & image generation | `/#studio` |
 | F11 Friday wakes | `/#friday` |
 | F12 The Builder | `/#builder` |
-| F13 Your thought next | `/#contact` |
+| F13 A gift for you | `/#gift` (aliases /#free, /#pack, /#skills) |
+| F14 Your thought next | `/#contact` |
 
 ## Scenes (one linear story, in Shyam's order)
 **F00 Prelude** and **F01 The Thinker**: unchanged look. *Drop the thought* → F02.
@@ -93,7 +94,9 @@ Off by default; the corner toggle turns it on. Pure Web Audio synthesis, zero au
 
 **F08–F10 Now building** (three capabilities, described, not named): AI-powered workforce management & AI recruiter co-pilot; The Creative Intelligence Platform (business brain, coming later); Video & image generation with prompt writing and director's cuts (*Getting ready for Pilot*).
 
-**F11 Friday**, **F12 The Builder** (links: LinkedIn, X, YouTube, Instagram TheParallelUs, Email), **F13 Contact**.
+**F11 Friday**, **F12 The Builder** (links: LinkedIn, X, YouTube, Instagram TheParallelUs, Email), **F13 A gift for you** (unwrap the box, 10 skill chips, download gift/anythinkg-ai-everyday-skills.zip), **F14 Contact**.
+
+**F10 reel**: four AI-generated movie stills of Shyam on the Empire State Building, framed as film takes (letterbox, slate, timecode). Click, Enter or arrow keys cycle with a crossfade; the active 16:9 still becomes the stage key frame via stage.still.
 
 ## Guardrails
 - No live prices, checkout or payment UI anywhere. The studio stays *Getting ready for Pilot*; the co-pilot stays *In development*; the business brain stays *Coming later*.
