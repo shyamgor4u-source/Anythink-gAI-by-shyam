@@ -21,7 +21,7 @@ export function Builder({ scene, go, still }: SceneProps) {
   }, [still]);
 
   return (
-    <div className="absolute inset-0 flex flex-col md:grid md:grid-cols-[minmax(0,44%)_minmax(0,1fr)] pt-16 pb-14 md:pb-16">
+    <div className="absolute inset-0 flex flex-col md:grid md:grid-cols-[minmax(0,44%)_minmax(0,1fr)] pt-[104px] lg:pt-16 pb-14 md:pb-16">
       {/* text */}
       <div className="order-2 md:order-1 relative z-10 flex flex-col justify-end md:justify-center gap-3 md:gap-5 px-5 sm:px-8 md:pl-[5.5vw] md:pr-6">
         <div className="eyebrow rise" style={{ animationDelay: ".2s" }}>{scene.eyebrow}</div>
@@ -141,7 +141,7 @@ export function Contact({ scene, go }: SceneProps) {
   return (
     <div className="absolute inset-0" style={{ cursor: fine ? "none" : undefined }}>
       {fine && <div ref={cursor} className="pointer-events-none fixed left-0 top-0 z-[60]" style={{ transform: "translate(-100px,-100px)" }} aria-hidden><Droplet size={14} /></div>}
-      <div className="absolute inset-0 flex flex-col md:grid md:grid-cols-[minmax(0,40%)_minmax(0,1fr)] pt-16 pb-14 md:pb-16">
+      <div className="absolute inset-0 flex flex-col md:grid md:grid-cols-[minmax(0,40%)_minmax(0,1fr)] pt-[104px] lg:pt-16 pb-14 md:pb-16">
         <div className="relative z-10 flex flex-col justify-center gap-3 md:gap-6 px-5 sm:px-8 md:pl-[5.5vw] md:pr-4 max-md:pt-2">
           <div className="eyebrow rise">{scene.eyebrow}</div>
           <Headline text={scene.headline} accent={scene.accent} className="rise max-w-[11ch]" />

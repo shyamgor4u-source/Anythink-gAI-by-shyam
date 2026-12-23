@@ -8,6 +8,14 @@ const BRANCH_COLOR: Record<string, string> = {
   Entry: "#F3EFE6", Career: "#F5D08A", Reports: "#7FD3E6", Builds: "#E0B15A", "A love story": "#A3221C", "Now building": "#7FD3E6", Ending: "#E0B15A",
 };
 
+const MENU: { label: string; id: SceneId; scenes: SceneId[] }[] = [
+  { label: "Experience", id: "career-start", scenes: ["career-start", "cignex", "reports"] },
+  { label: "Work", id: "projects", scenes: ["projects"] },
+  { label: "The Parallel Us", id: "parallel-us", scenes: ["parallel-us", "made-with-ai"] },
+  { label: "Building", id: "copilot", scenes: ["copilot", "creative-intelligence", "studio", "friday", "builder"] },
+  { label: "Contact", id: "contact", scenes: ["contact"] },
+];
+
 interface Props { current: SceneId; visited: Set<SceneId>; go: (id: SceneId) => void; hidden?: boolean }
 
 export function Chrome({ current, visited, go, hidden }: Props) {
@@ -22,10 +30,34 @@ export function Chrome({ current, visited, go, hidden }: Props) {
 
   return (
     <>
-      <header className={"fixed inset-x-0 top-0 z-40 flex items-center justify-between px-5 sm:px-8 md:px-[2.6vw] h-16 transition-opacity duration-700 " + (hidden ? "opacity-0 pointer-events-none" : "opacity-100")}>
+      <header className={"fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-4 px-5 sm:px-8 md:px-[2.6vw] h-16 bg-night/70 backdrop-blur-md border-b border-white/5 transition-opacity duration-700 " + (hidden ? "opacity-0 pointer-events-none" : "opacity-100")}>
         <button onClick={() => { foley.play("click"); go("thinker"); }} className="text-[22px] md:text-[24px] leading-none cursor-pointer hover:opacity-80 transition-opacity" aria-label="Anythink/g AI: back to the start">
           <Wordmark />
         </button>
+        <nav aria-label="Menu" className="hidden lg:flex items-center gap-1">
+          {MENU.map((m) => {
+            const active = m.scenes.includes(current);
+            return (
+              <button key={m.id} onClick={() => { foley.play("click"); go(m.id); }} aria-current={active ? "page" : undefined}
+                className={"relative h-9 px-3 text-[13px] tracking-[0.02em] cursor-pointer transition-colors " + (active ? "text-[#F5D08A]" : "text-paper/75 hover:text-paper")}>
+                {m.label}
+                <span aria-hidden className={"absolute left-3 right-3 bottom-1 h-px bg-gold transition-transform duration-500 origin-left " + (active ? "scale-x-100" : "scale-x-0")} />
+              </button>
+            );
+          })}
+        </nav>
+        <nav aria-label="Menu" className="lg:hidden absolute left-0 right-0 top-16 flex items-center justify-between gap-0.5 overflow-x-auto px-3 h-10 bg-night/70 backdrop-blur-md border-b border-white/5">
+          {MENU.map((m) => {
+            const active = m.scenes.includes(current);
+            return (
+              <button key={m.id} onClick={() => { foley.play("click"); go(m.id); }} aria-current={active ? "page" : undefined}
+                className={"relative h-8 shrink-0 px-1.5 text-[12px] whitespace-nowrap cursor-pointer transition-colors " + (active ? "text-[#F5D08A]" : "text-paper/75 hover:text-paper")}>
+                {m.label}
+                <span aria-hidden className={"absolute left-1.5 right-1.5 bottom-0.5 h-px bg-gold transition-transform duration-500 origin-left " + (active ? "scale-x-100" : "scale-x-0")} />
+              </button>
+            );
+          })}
+        </nav>
         <div className="flex items-center gap-2">
           {current !== "gift" && (
             <button onClick={() => { foley.play("click"); go("gift"); }} aria-label="Free AI skills pack: jump to the gift"

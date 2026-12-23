@@ -26,7 +26,7 @@ interface Props {
  */
 export function SceneLayout({ scene, children, stage, textClass = "", stageClass = "", headlineClass = "" }: Props) {
   return (
-    <div className="absolute inset-0 flex flex-col md:grid md:grid-cols-[minmax(0,37%)_minmax(0,1fr)] pt-16 pb-14 md:pb-16">
+    <div className="absolute inset-0 flex flex-col md:grid md:grid-cols-[minmax(0,37%)_minmax(0,1fr)] pt-[104px] lg:pt-16 pb-14 md:pb-16">
       <div className={"order-2 md:order-1 relative z-10 flex flex-col justify-end md:justify-center gap-4 md:gap-6 px-5 sm:px-8 md:pl-[5.5vw] md:pr-4 " + textClass}>
         <div className="eyebrow rise" style={{ animationDelay: "0.15s" }}>{scene.eyebrow}</div>
         <Headline text={scene.headline} accent={scene.accent} className={"rise " + headlineClass} />
