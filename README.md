@@ -1,16 +1,21 @@
 # Anythink/g AI
 
-A click-driven, cinematic story site (F00–F14, ending with a free AI skills pack at /#gift). Vite + React 19 + TypeScript + Tailwind CSS v4 + Three.js (custom GLSL liquid shader) + Web Audio foley. Design contract: [DESIGN.md](./DESIGN.md).
+Corporate website for Anythink/g AI, the parent company of Toolsyourway, SlatoraEdits and Slatora. Live at https://anythinkai.com.
+
+Built with Vite, React 19 and TypeScript, with an animated particle scene and Vercel Web Analytics.
 
 ```bash
 npm install
-npm run dev        # local dev server
-npm run build      # type-check + production build into dist/
-npm run preview    # serve dist/ at http://localhost:4173
+npm run dev
+npm run build
+npm run preview
 ```
 
-- Rename the assistant: `src/config/brand.ts` → `ASSISTANT_NAME`.
-- Scene copy and order: `src/data/scenes.ts`.
-- Verify (needs Chrome): `npm run preview` then `node scripts/verify.mjs` (writes screenshots to `shots/`).
+Verify the preview or live site (requires Chrome):
 
-Deploy: it's a static site. Vercel / Netlify / Cloudflare Pages: build command `npm run build`, output directory `dist`. Deep links use URL hashes, so no rewrite rules are needed.
+```bash
+node scripts/verify.mjs http://127.0.0.1:4173/
+node scripts/verify.mjs https://anythinkai.com/ /tmp/anythinkai-live
+```
+
+Deploy to Vercel: build command `npm run build`, output directory `dist`.

@@ -1,0 +1,8 @@
+
+export default function Partnerships() {
+  return (
+    <>
+<section id="partnerships"><div className="wrap"><div className="section-head reveal"><div><div className="eyebrow">06 — Partner with us</div><h2>Let’s create<br /><em>what comes next.</em></h2></div><p>We welcome conversations with businesses, partners and individuals who share our interest in technology and creativity.</p></div><div className="partner-grid"><div className="partner reveal"><span className="mono">01 / Business partnerships</span><h3>Work with our companies</h3><p>Discuss commercial partnerships, integrations or joint projects with Anythink/g AI and its companies.</p><a className="textlink" href="mailto:admin@toolsyourway.com?subject=Business%20partnership">{"Discuss a partnership "}<span>↗</span></a></div><div className="partner reveal"><span className="mono">{"02 / Careers & collaboration"}</span><h3>Build with our companies</h3><p>Interested in contributing to our technology or creative work? Send us your background and tell us where you would like to contribute.</p><a className="textlink" href="mailto:admin@toolsyourway.com?subject=Careers%20and%20collaboration">{"Introduce yourself "}<span>↗</span></a></div><div className="partner reveal"><span className="mono">{"03 / Media & corporate enquiries"}</span><h3>Connect with the group</h3><p>For media questions, speaking invitations and corporate enquiries, contact the parent company directly.</p><a className="textlink" href="mailto:admin@toolsyourway.com?subject=Media%20or%20corporate%20enquiry">{"Contact the group "}<span>↗</span></a></div></div></div></section>
+    </>
+  );
+}
